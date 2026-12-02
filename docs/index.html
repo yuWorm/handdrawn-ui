@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN" data-hd-theme="butter" data-hd-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handdrawn UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../dist/handdrawn-ui.css">
+<style>
+  /* 文档页自身的布局（不属于组件库） */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; min-height: 100vh; background: var(--hd-bg); background-image: radial-gradient(var(--hd-line) 1px, transparent 1.2px); background-size: 22px 22px; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .doc-top { max-width: 1240px; margin: 0 auto; padding: 36px 16px 8px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .doc-top .hd-mascot { width: 120px; height: 120px; }
+  .doc-top h1 { font: 44px/1.1 var(--hd-font-title); margin: 0; letter-spacing: .04em; }
+  .doc-top p { margin: 8px 0 0; color: var(--hd-text-2); max-width: 560px; }
+  .doc-top .hd-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .doc-nav { max-width: 1240px; margin: 0 auto; padding: 14px 16px 0; display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13.5px; }
+  .doc-nav a { color: var(--hd-text-2); text-decoration: none; font-weight: 600; }
+  .doc-nav a:hover { color: var(--hd-text); text-decoration: underline wavy var(--hd-accent) 1.5px; text-underline-offset: 4px; }
+  .doc-wrap { max-width: 1240px; margin: 0 auto; padding: 8px 16px 80px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+  .doc-main { min-width: 0; }
+  .doc-sec { padding-top: 34px; }
+  .doc-sec > h2 { font: 28px/1.25 var(--hd-font-title); letter-spacing: .04em; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+  .doc-sec > h2 small { font: 17px var(--hd-font-hand); color: var(--hd-text-3); letter-spacing: .02em; }
+  .doc-sec > p { color: var(--hd-text-2); margin: 0 0 14px; max-width: 720px; font-size: 14px; }
+  .doc-sec h3.doc-sub { font: 600 15px var(--hd-font-body); margin: 22px 0 10px; }
+  .demo { border: var(--hd-bw) solid var(--hd-ink); border-radius: var(--hd-r-lg); background: var(--hd-surface); margin-bottom: 16px; overflow: hidden; }
+  .demo-view { padding: 20px; background: var(--hd-bg); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .demo-view.col { flex-direction: column; align-items: stretch; }
+  .demo-view.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; }
+  .demo-view .w { width: 100%; max-width: 360px; }
+  .demo-code { border-top: 1.5px dashed var(--hd-line); }
+  .demo-code summary { cursor: pointer; padding: 8px 16px; font: 600 12.5px var(--hd-font-body); color: var(--hd-text-2); list-style: none; display: flex; align-items: center; gap: 6px; user-select: none; }
+  .demo-code summary::before { content: "</>"; font-family: ui-monospace, Menlo, monospace; color: var(--hd-primary-text); }
+  .demo-code pre { margin: 0; padding: 14px 16px; overflow: auto; font-size: 12px; line-height: 1.6; background: var(--hd-bg-2); color: var(--hd-text); max-height: 360px; }
+  .doc-side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 4px 4px 8px; }
+  .doc-side .hd-card { padding: 16px; }
+  .doc-side h4 { margin: 0 0 4px; font: 20px var(--hd-font-title); letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+  .doc-side .lbl { display: flex; justify-content: space-between; align-items: center; font: 600 12.5px var(--hd-font-body); color: var(--hd-text-2); margin: 14px 0 7px; }
+  .doc-side .hd-seg > * { font-size: 12.5px; height: 28px; }
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .presets button { appearance: none; border: 1.6px solid var(--hd-ink); border-radius: var(--hd-r-sm); background: var(--hd-surface); color: var(--hd-text); padding: 6px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 600 11.5px var(--hd-font-body); cursor: pointer; }
+  .presets button i { width: 20px; height: 20px; border-radius: 50%; border: 1.6px solid var(--hd-ink); display: block; }
+  .presets button.is-on { box-shadow: 0 3px 0 var(--hd-shadow); transform: translateY(-2px); background: var(--hd-primary-soft); }
+  .colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .colors label { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; color: var(--hd-text-2); cursor: pointer; }
+  .colors input { appearance: none; -webkit-appearance: none; width: 100%; height: 30px; border: 1.6px solid var(--hd-ink); border-radius: var(--hd-r-sm); padding: 0; background: none; cursor: pointer; }
+  .colors input::-webkit-color-swatch-wrapper { padding: 0; } .colors input::-webkit-color-swatch { border: 0; border-radius: 7px; } .colors input::-moz-color-swatch { border: 0; }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .toggles label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--hd-text-2); }
+  .ratio { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px; font-size: 12px; align-items: center; }
+  .ratio b { font: 16px var(--hd-font-hand); text-align: right; }
+  .ratio .ok { color: var(--hd-success-text); } .ratio .no { color: var(--hd-danger-text); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sw { display: flex; align-items: center; gap: 8px; font-size: 11.5px; min-width: 0; }
+  .sw i { width: 30px; height: 30px; border: 1.5px solid var(--hd-ink); border-radius: var(--hd-r-sm); flex-shrink: 0; }
+  .sw div { min-width: 0; } .sw b { display: block; font: 600 11.5px ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sw span { color: var(--hd-text-3); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .sw-group { font: 600 12.5px var(--hd-font-body); color: var(--hd-text-2); margin: 14px 0 8px; grid-column: 1 / -1; }
+  .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; width: 100%; }
+  .faces figure { margin: 0; text-align: center; font: 15px var(--hd-font-hand); color: var(--hd-text-2); }
+  .faces .hd-mascot { width: 84px; height: 84px; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; width: 100%; }
+  .icons button { appearance: none; border: 1.5px dashed var(--hd-line); background: var(--hd-surface); color: var(--hd-text); border-radius: var(--hd-r-sm); padding: 12px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 11px ui-monospace, Menlo, monospace; cursor: pointer; }
+  .icons button:hover { border: 1.5px solid var(--hd-ink); background: var(--hd-primary-soft); }
+  .icons .hd-ic { font-size: 24px; }
+  .export pre { margin: 0; padding: 14px 16px; background: var(--hd-bg-2); border: 1.5px dashed var(--hd-line); border-radius: var(--hd-r-md); font-size: 12px; line-height: 1.55; max-height: 340px; overflow: auto; white-space: pre; }
+  .phones { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; padding: 26px 10px; }
+  .doc-phone { width: 300px; height: 620px; border: 2.5px solid var(--hd-ink); border-radius: 40px; overflow: hidden; background: var(--hd-bg); color: var(--hd-text); display: flex; flex-direction: column; position: relative; box-shadow: 0 6px 0 var(--hd-shadow); flex-shrink: 0; }
+  .doc-phone .bar { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font: 600 12.5px var(--hd-font-body); flex-shrink: 0; }
+  .doc-phone .scr { flex: 1; overflow: auto; padding: 2px 16px 16px; scrollbar-width: none; }
+  .doc-phone .scr::-webkit-scrollbar { display: none; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1.5px dashed var(--hd-line); vertical-align: top; }
+  .tbl th { font-weight: 600; color: var(--hd-text-2); font-size: 12px; }
+  .tbl code { font-size: 12px; background: var(--hd-bg-2); padding: 1px 5px; border-radius: 5px; }
+  .doc-copied { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 2000; pointer-events: none; transition: opacity .2s; }
+  @media (max-width: 960px) {
+    .doc-wrap { grid-template-columns: minmax(0, 1fr); }
+    .doc-side { position: static; max-height: none; order: -1; }
+    .doc-top h1 { font-size: 34px; }
+    .doc-top .hd-mascot { width: 86px; height: 86px; }
+  }
+</style>
+</head>
+<body class="hd-app">
+
+<header class="doc-top">
+  <i data-hd-mascot="happy" title="吉祥物小签"></i>
+  <div>
+    <h1>Handdrawn UI</h1>
+    <p>一套手绘风 UI 组件：<span class="hd-mark">墨线描边</span>、不规则圆角、错位阴影。纯 CSS 核心，配一个可以随意组合的主题系统，网页和小程序都能用。</p>
+    <div class="hd-tags">
+      <span class="hd-tag hd-tone-butter">v0.1.0</span>
+      <span class="hd-tag hd-tone-mint">MIT</span>
+      <span class="hd-tag hd-tone-sky">零依赖</span>
+      <span class="hd-tag hd-tone-pink">7 套配色 × 亮 / 暗</span>
+      <span class="hd-tag hd-tone-lilac">57 个图标</span>
+    </div>
+  </div>
+</header>
+<nav class="doc-nav">
+  <a href="#start">开始</a><a href="#theme">主题</a><a href="#mascot">吉祥物</a><a href="#icons">图标</a><a href="#type">文字</a><a href="#button">按钮</a>
+  <a href="#tag">标签与筛选</a><a href="#card">卡片</a><a href="#list">列表</a><a href="#form">表单</a><a href="#data">进度与数据</a><a href="#choice">选择题</a>
+  <a href="#content">内容卡片</a><a href="#feedback">提示</a><a href="#overlay">弹层</a><a href="#nav">导航</a><a href="#screens">示例页面</a><a href="#ref">速查</a>
+</nav>
+
+<div class="doc-wrap">
+<main class="doc-main">
+
+<!-- ============ 开始 ============ -->
+<section class="doc-sec" id="start">
+  <h2>开始使用 <small>quick start</small></h2>
+  <p>一个 CSS 文件管样式和主题；JS 只是可选的，用来放图标、吉祥物和在运行时生成自定义主题。</p>
+  <div class="demo"><pre style="margin:0;padding:16px;font-size:12.5px;line-height:1.6;background:var(--hd-bg-2);overflow:auto">&lt;!-- 1. 字体（SIL OFL 1.1，可自托管） --&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;family=ZCOOL+KuaiLe&amp;display=swap" rel="stylesheet"&gt;
+&lt;!-- 2. 样式：令牌 + 组件 --&gt;
+&lt;link rel="stylesheet" href="handdrawn-ui/dist/handdrawn-ui.css"&gt;
+
+&lt;!-- 3. 选主题：配色 / 明暗 / 形状……都写在同一个元素上，任意组合 --&gt;
+&lt;html data-hd-theme="mint" data-hd-mode="auto" data-hd-shape="wobbly"&gt;
+&lt;body class="hd-app"&gt;
+  &lt;button class="hd-btn hd-btn--primary"&gt;开始&lt;/button&gt;
+  &lt;i data-hd-icon="heart"&gt;&lt;/i&gt;  &lt;i data-hd-mascot="happy"&gt;&lt;/i&gt;
+
+&lt;!-- 4.（可选）图标、吉祥物、主题生成器 --&gt;
+&lt;script src="handdrawn-ui/dist/handdrawn-ui.js"&gt;&lt;/script&gt;</pre></div>
+  <table class="tbl">
+    <tr><th>平台</th><th>引入方式</th></tr>
+    <tr><td>网页 / Vue / React</td><td><code>dist/handdrawn-ui.css</code>，用 <code>data-hd-*</code> 属性或 <code>.hd-theme-mint</code> 这类类名切主题</td></tr>
+    <tr><td>微信小程序 / uni-app</td><td><code>dist/tokens.wxss</code>（px 已换算成 rpx，只用类名，比如 <code>&lt;page class="hd-theme-mint hd-mode-dark"&gt;</code>）。组件封装还在做</td></tr>
+    <tr><td>设计工具 / 其他平台</td><td><code>dist/tokens.json</code>（全部预设 × 明暗的色值），<code>dist/svg/</code>（图标和吉祥物的独立 SVG 文件）</td></tr>
+  </table>
+</section>
+
+<!-- ============ 主题 ============ -->
+<section class="doc-sec" id="theme">
+  <h2>主题系统 <small>theming</small></h2>
+  <p>主题由几条<b>互相独立的轴</b>组合而成，都可以写在任意元素上（根元素或某个局部容器）。右侧面板可以实时调整，调好后在下面导出。</p>
+  <table class="tbl">
+    <tr><th>轴</th><th>属性 / 类名</th><th>取值</th></tr>
+    <tr><td>配色</td><td><code>data-hd-theme</code> / <code>.hd-theme-*</code></td><td>butter（默认）· peach · mint · sky · grape · rose · mono</td></tr>
+    <tr><td>明暗</td><td><code>data-hd-mode</code> / <code>.hd-mode-*</code></td><td>light（默认）· dark · auto（跟随系统）</td></tr>
+    <tr><td>形状</td><td><code>data-hd-shape</code></td><td>wobbly 手绘（默认）· round 圆润 · square 方正</td></tr>
+    <tr><td>线宽</td><td><code>data-hd-line</code></td><td>thin · normal（默认）· bold</td></tr>
+    <tr><td>阴影</td><td><code>data-hd-drop</code></td><td>on（默认）· off</td></tr>
+    <tr><td>倾斜</td><td><code>data-hd-tilt</code></td><td>on（默认）· off，关掉后所有俏皮的小角度都会摆正</td></tr>
+    <tr><td>密度</td><td><code>data-hd-density</code></td><td>comfortable（默认）· compact</td></tr>
+    <tr><td>自定义</td><td><code>HD.theme.create({ primary, accent, paper, mode })</code></td><td>只要给一个主色，就会派生出全部语义色（浅底、可读文字色、主色上的文字色……），并自动做对比度兜底（≥ 4.5）</td></tr>
+  </table>
+
+  <h3 class="doc-sub">局部主题：同一页面里混用</h3>
+  <div class="demo"><div class="demo-view grid">
+    <div class="hd-card hd-card--lift" data-hd-theme="mint">
+      <div class="hd-card-hd"><b>薄荷</b><span class="hd-tag hd-tone-primary">mint</span></div>
+      <div class="hd-btns"><button class="hd-btn hd-btn--primary hd-btn--sm">确定</button><button class="hd-btn hd-btn--sm">取消</button></div>
+    </div>
+    <div class="hd-card hd-card--lift" data-hd-theme="grape" data-hd-shape="round">
+      <div class="hd-card-hd"><b>葡萄 · 圆润</b><span class="hd-tag hd-tone-primary">grape</span></div>
+      <div class="hd-btns"><button class="hd-btn hd-btn--primary hd-btn--sm">确定</button><button class="hd-btn hd-btn--sm">取消</button></div>
+    </div>
+    <div class="hd-card hd-card--lift" data-hd-theme="sky" data-hd-mode="dark">
+      <div class="hd-card-hd"><b>晴空 · 暗色</b><span class="hd-tag hd-tone-primary">sky</span></div>
+      <div class="hd-btns"><button class="hd-btn hd-btn--primary hd-btn--sm">确定</button><button class="hd-btn hd-btn--sm">取消</button></div>
+    </div>
+    <div class="hd-card hd-card--lift" data-hd-theme="mono" data-hd-shape="square" data-hd-tilt="off">
+      <div class="hd-card-hd"><b>墨水 · 方正</b><span class="hd-tag hd-tone-primary">mono</span></div>
+      <div class="hd-btns"><button class="hd-btn hd-btn--primary hd-btn--sm">确定</button><button class="hd-btn hd-btn--sm">取消</button></div>
+    </div>
+  </div></div>
+
+  <h3 class="doc-sub">当前主题的语义色</h3>
+  <div class="demo"><div class="demo-view" style="display:block"><div class="swatches" id="swatches"></div></div></div>
+
+  <h3 class="doc-sub" id="export">导出当前主题</h3>
+  <div class="export">
+    <div class="hd-btns" style="margin-bottom:10px">
+      <div class="hd-seg" id="exportTabs" style="flex:1;max-width:420px">
+        <button class="is-on" data-fmt="html">HTML 属性</button><button data-fmt="css">CSS</button><button data-fmt="wxss">WXSS</button><button data-fmt="json">JSON</button>
+      </div>
+      <button class="hd-btn hd-btn--sm" id="copyExport"><i data-hd-icon="doc"></i>复制</button>
+    </div>
+    <pre id="exportOut"></pre>
+  </div>
+</section>
+
+<!-- ============ 吉祥物 ============ -->
+<section class="doc-sec" id="mascot">
+  <h2>吉祥物「小签」 <small>mascot</small></h2>
+  <p>一张会动的便签。身体颜色跟随主题主色，线条始终保持深色，所以在暗色模式下看起来像一张贴纸。共 8 种表情，可以用在空状态、弹窗、头像和引导页里。</p>
+  <div class="demo"><div class="demo-view"><div class="faces" id="faces"></div></div></div>
+  <div class="demo"><div class="demo-view">
+    <i data-hd-mascot="smile" style="width:72px;height:72px"></i>
+    <i data-hd-mascot="happy" style="width:72px;height:72px;--hd-mascot-fill:var(--hd-mint)"></i>
+    <i data-hd-mascot="wink" style="width:72px;height:72px;--hd-mascot-fill:var(--hd-sky)"></i>
+    <i data-hd-mascot="love" style="width:72px;height:72px;--hd-mascot-fill:var(--hd-pink)"></i>
+    <i data-hd-mascot="think" style="width:72px;height:72px;--hd-mascot-fill:#FFFFFF"></i>
+    <span class="hd-bubble">用 <code>--hd-mascot-fill</code> 单独换颜色</span>
+  </div></div>
+  <div class="demo"><div class="demo-view">
+    <span style="font-size:28px;display:flex;gap:12px"><i data-hd-deco="sparkle"></i><i data-hd-deco="heart"></i><i data-hd-deco="star"></i><i data-hd-deco="flower"></i><i data-hd-deco="squiggle"></i><i data-hd-deco="burst"></i></span>
+    <span class="hd-small">装饰贴纸：sparkle · heart · star · flower · squiggle · burst</span>
+  </div></div>
+</section>
+
+<!-- ============ 图标 ============ -->
+<section class="doc-sec" id="icons">
+  <h2>图标 <small>icons</small></h2>
+  <p>24 网格、2px 描边、圆头圆角，颜色和大小继承文字（<code>currentColor</code> / <code>1em</code>）。点一下即可复制用法。</p>
+  <div class="demo"><div class="demo-view"><div class="icons" id="iconGrid"></div></div></div>
+</section>
+
+<!-- ============ 文字 ============ -->
+<section class="doc-sec" id="type">
+  <h2>文字 <small>typography</small></h2>
+  <p>标题用站酷快乐体，数字和英文点缀用 Patrick Hand，正文用系统字体（保证可读）。</p>
+  <div class="demo"><div class="demo-view col">
+    <div class="hd-display">大标题 Display</div>
+    <div class="hd-h1">一级标题 H1</div>
+    <div class="hd-h2">二级标题 H2</div>
+    <div class="hd-h3">三级标题 H3（正文粗体）</div>
+    <p class="hd-text">正文：简单的事情认真做，<span class="hd-mark">认真的事情</span>重复做。<a class="hd-link">这是一个链接</a></p>
+    <p class="hd-small">小字：辅助说明，用次要文字色。</p>
+    <span class="hd-cap">注释 Caption · 2026-12-02</span>
+    <span class="hd-hand">手写体 · hand-written note 128</span>
+    <span>数字可以这样写：<b class="hd-num">1,280</b> 人参与</span>
+  </div></div>
+</section>
+
+<!-- ============ 按钮 ============ -->
+<section class="doc-sec" id="button">
+  <h2>按钮 <small>button</small></h2>
+  <p>按下时整个按钮下沉，压住阴影。加 <code>.hd-tone-*</code> 可以换成装饰色。</p>
+  <div class="demo"><div class="demo-view">
+    <button class="hd-btn hd-btn--primary">主要按钮</button>
+    <button class="hd-btn">默认按钮</button>
+    <button class="hd-btn hd-btn--ink">墨色按钮</button>
+    <button class="hd-btn hd-btn--soft">浅色按钮</button>
+    <button class="hd-btn hd-btn--danger"><i data-hd-icon="trash"></i>删除</button>
+    <button class="hd-btn hd-btn--text">文字按钮</button>
+  </div></div>
+  <div class="demo"><div class="demo-view">
+    <button class="hd-btn hd-btn--primary hd-btn--lg"><i data-hd-icon="sparkle"></i>大按钮</button>
+    <button class="hd-btn hd-btn--sm">小按钮</button>
+    <button class="hd-btn hd-btn--square" aria-label="分享"><i data-hd-icon="share"></i></button>
+    <button class="hd-btn hd-tone-mint">薄荷色调</button>
+    <button class="hd-btn hd-tone-sky">晴空色调</button>
+    <button class="hd-btn" disabled>不可用</button>
+    <button class="hd-btn hd-btn--primary is-loading">加载中</button>
+    <button class="hd-icon-btn" aria-label="设置"><i data-hd-icon="gear"></i></button>
+    <button class="hd-icon-btn hd-tone-pink" aria-label="喜欢"><i data-hd-icon="heart"></i></button>
+  </div></div>
+  <div class="demo"><div class="demo-view col">
+    <div class="w hd-btns"><button class="hd-btn grow">上一步</button><button class="hd-btn hd-btn--primary grow">下一步</button></div>
+    <button class="w hd-btn hd-btn--primary hd-btn--block hd-btn--lg">通栏按钮</button>
+  </div></div>
+</section>
+
+<!-- ============ 标签与筛选 ============ -->
+<section class="doc-sec" id="tag">
+  <h2>标签与筛选 <small>tag · badge · chip · segment · tabs</small></h2>
+  <div class="demo"><div class="demo-view">
+    <span class="hd-tag">默认</span>
+    <span class="hd-tag hd-tone-peach">蜜桃</span><span class="hd-tag hd-tone-butter">黄油</span><span class="hd-tag hd-tone-mint">薄荷</span>
+    <span class="hd-tag hd-tone-sky">晴空</span><span class="hd-tag hd-tone-pink">粉</span><span class="hd-tag hd-tone-lilac">紫</span>
+    <span class="hd-tag hd-tag--solid"><i data-hd-icon="star"></i>精选</span>
+    <span class="hd-tag hd-tag--plain">弱化</span>
+    <span class="hd-tag hd-tag--plain hd-tone-success"><i data-hd-icon="check"></i>已完成</span>
+    <span class="hd-tag hd-tag--plain hd-tone-danger">已过期</span>
+    <span class="hd-tag hd-tag--lg hd-tone-primary">大号</span>
+  </div></div>
+  <div class="demo"><div class="demo-view">
+    <span class="hd-badge-host"><button class="hd-icon-btn" aria-label="通知"><i data-hd-icon="bell"></i></button><span class="hd-badge">3</span></span>
+    <span class="hd-badge-host"><button class="hd-icon-btn" aria-label="消息"><i data-hd-icon="chat"></i></button><span class="hd-badge hd-badge--dot"></span></span>
+    <span class="hd-badge">99+</span><span class="hd-badge hd-tone-mint" style="color:var(--hd-text)">新</span>
+  </div></div>
+  <div class="demo"><div class="demo-view col">
+    <div class="hd-chips" data-toggle="single">
+      <button class="hd-chip is-on"><i data-hd-icon="sparkle"></i>全部</button><button class="hd-chip">最新</button><button class="hd-chip">最热</button><button class="hd-chip"><i data-hd-icon="heart"></i>收藏</button>
+    </div>
+    <div class="hd-seg w" data-toggle="single"><button class="is-on">按天</button><button>按周</button><button>按月</button></div>
+    <div class="hd-tabs" data-toggle="single"><button class="is-on">推荐</button><button>关注</button><button>附近</button></div>
+  </div></div>
+</section>
+
+<!-- ============ 卡片 ============ -->
+<section class="doc-sec" id="card">
+  <h2>卡片 <small>card · tape · section</small></h2>
+  <div class="demo"><div class="demo-view grid">
+    <div class="hd-card"><div class="hd-card-hd"><b>默认卡片</b><span class="hd-cap">.hd-card</span></div><p class="hd-small">白底墨线，圆角每个角都不一样。</p></div>
+    <div class="hd-card hd-card--lift"><div class="hd-card-hd"><b>抬起</b><span class="hd-cap">--lift</span></div><p class="hd-small">加上错位阴影，更有贴纸感。</p></div>
+    <div class="hd-card hd-card--tilt hd-tone-butter"><span class="hd-tape"></span><div class="hd-card-hd"><b>便签 + 胶带</b><span class="hd-cap">--tilt</span></div><p class="hd-small">歪一点、贴一条胶带。</p></div>
+    <div class="hd-card hd-card--tilt-r hd-tone-mint"><span class="hd-tape hd-tape--l hd-tone-pink"></span><span class="hd-tape hd-tape--r hd-tone-sky"></span><div class="hd-card-hd"><b>两条胶带</b></div><p class="hd-small">胶带也能加色调。</p></div>
+    <div class="hd-card hd-card--dashed"><div class="hd-card-hd"><b>虚线卡片</b><span class="hd-cap">--dashed</span></div><p class="hd-small">用作占位或「添加」入口。</p></div>
+    <div class="hd-card hd-card--flat"><div class="hd-card-hd"><b>弱化卡片</b><span class="hd-cap">--flat</span></div><p class="hd-small">浅色描边，适合信息密集的地方。</p></div>
+  </div></div>
+  <div class="demo"><div class="demo-view col"><div class="w">
+    <div class="hd-sec" style="margin-top:0"><h3>分组标题<small>section</small></h3><span class="more">全部<i data-hd-icon="right"></i></span></div>
+    <div class="hd-card hd-card--lift"><p class="hd-small">分组标题下面接卡片或列表。</p></div>
+  </div></div></div>
+</section>
+
+<!-- ============ 列表 ============ -->
+<section class="doc-sec" id="list">
+  <h2>列表 <small>list · cell</small></h2>
+  <div class="demo"><div class="demo-view"><div class="w hd-list">
+    <div class="hd-cell hd-cell--link"><span class="ic hd-tone-peach"><i data-hd-icon="user"></i></span><div class="tx"><b>个人资料</b><span>头像、昵称、简介</span></div><i class="chev" data-hd-icon="right"></i></div>
+    <div class="hd-cell"><span class="ic hd-tone-mint"><i data-hd-icon="bell"></i></span><div class="tx"><b>消息通知</b></div><label class="hd-switch"><input type="checkbox" checked><span></span></label></div>
+    <div class="hd-cell hd-cell--link"><span class="ic hd-tone-sky"><i data-hd-icon="moon"></i></span><div class="tx"><b>语言</b></div><span class="val">简体中文</span><i class="chev" data-hd-icon="right"></i></div>
+    <div class="hd-cell hd-cell--link hd-cell--danger"><span class="ic hd-tone-danger"><i data-hd-icon="logout"></i></span><div class="tx"><b>退出登录</b></div></div>
+  </div></div></div>
+</section>
+
+<!-- ============ 表单 ============ -->
+<section class="doc-sec" id="form">
+  <h2>表单 <small>input · field · check · radio · switch</small></h2>
+  <p>都是原生表单元素，键盘可用，焦点是虚线描边。</p>
+  <div class="demo"><div class="demo-view col"><div class="w">
+    <label class="hd-label" style="margin-top:0">昵称</label>
+    <input class="hd-input" placeholder="给自己起个名字">
+    <label class="hd-label">搜索</label>
+    <div class="hd-field"><i data-hd-icon="search"></i><input placeholder="搜点什么"></div>
+    <label class="hd-label">邮箱</label>
+    <input class="hd-input is-error" value="hello@">
+    <span class="hd-help is-error">邮箱格式不对</span>
+    <label class="hd-label">留言</label>
+    <textarea class="hd-input" placeholder="写点什么……"></textarea>
+    <span class="hd-help">最多 200 字</span>
+  </div></div></div>
+  <div class="demo"><div class="demo-view">
+    <label class="hd-check"><input type="checkbox" checked><span class="box"></span>已读</label>
+    <label class="hd-check"><input type="checkbox"><span class="box"></span>记住我</label>
+    <label class="hd-check hd-check--radio"><input type="radio" name="r1" checked><span class="box"></span>猫</label>
+    <label class="hd-check hd-check--radio"><input type="radio" name="r1"><span class="box"></span>狗</label>
+    <label class="hd-switch"><input type="checkbox" checked><span></span></label>
+    <label class="hd-switch"><input type="checkbox"><span></span></label>
+    <label class="hd-switch hd-tone-mint"><input type="checkbox" checked><span></span></label>
+    <label class="hd-check"><input type="checkbox" disabled><span class="box"></span>不可用</label>
+  </div></div>
+</section>
+
+<!-- ============ 进度与数据 ============ -->
+<section class="doc-sec" id="data">
+  <h2>进度与数据 <small>progress · meter · stats</small></h2>
+  <div class="demo"><div class="demo-view col"><div class="w">
+    <div style="display:flex;align-items:center;gap:10px"><div class="hd-progress"><i style="width:62%"></i></div><span class="hd-num">62%</span></div>
+    <div class="hd-progress hd-progress--sm" style="margin-top:12px"><i style="width:30%"></i></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w">
+    <div class="hd-meter"><span>阅读</span><div class="tr"><i style="width:82%"></i></div><b>82</b></div>
+    <div class="hd-meter"><span>运动</span><div class="tr"><i class="hd-tone-mint" style="width:64%"></i></div><b>64</b></div>
+    <div class="hd-meter"><span>睡眠</span><div class="tr"><i class="hd-tone-sky" style="width:48%"></i></div><b>48</b></div>
+    <div class="hd-meter"><span>饮水</span><div class="tr"><i class="hd-tone-pink" style="width:30%"></i></div><b>30</b></div>
+    <div class="hd-divider"></div>
+    <div class="hd-meter hd-meter--bi"><span>安静</span><div class="tr"><i class="hd-tone-lilac" style="width:68%"></i></div><span class="r">热闹</span></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w hd-card hd-stats">
+    <div><b>128</b><span>天数</span></div><div><b>36</b><span>完成</span></div><div><b>9</b><span>连续</span></div>
+  </div></div></div>
+</section>
+
+<!-- ============ 选择题 ============ -->
+<section class="doc-sec" id="choice">
+  <h2>选择题 <small>option · scale</small></h2>
+  <p>问卷、投票、测验通用。选项用 <code>button</code>，选中状态写 <code>.is-on</code> 或 <code>aria-checked="true"</code>。</p>
+  <div class="demo"><div class="demo-view col"><div class="w hd-opts" data-toggle="single">
+    <button class="hd-opt"><span class="k">A</span>周末在家看书</button>
+    <button class="hd-opt is-on" aria-checked="true"><span class="k">B</span>约朋友出去逛逛</button>
+    <button class="hd-opt"><span class="k">C</span>一个人去爬山</button>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w hd-opts">
+    <div class="hd-opt is-right"><span class="k">A</span>正确答案<span class="note">✓ 62%</span></div>
+    <div class="hd-opt is-wrong"><span class="k">B</span>错误答案<span class="note">38%</span></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w">
+    <div class="hd-scale" data-toggle="single"><button aria-label="非常不同意"></button><button aria-label="不同意"></button><button aria-label="一般"></button><button class="is-on" aria-label="同意"></button><button aria-label="非常同意"></button></div>
+    <div class="hd-scale-lbl"><span>不同意</span><span>同意</span></div>
+  </div></div></div>
+</section>
+
+<!-- ============ 内容卡片 ============ -->
+<section class="doc-sec" id="content">
+  <h2>内容卡片 <small>media · tile · banner · avatar</small></h2>
+  <div class="demo"><div class="demo-view col"><div class="w hd-stack">
+    <div class="hd-card hd-card--link"><div class="hd-media"><div class="pic hd-tone-butter"><i data-hd-icon="book"></i></div><div class="tx"><b>每天读 20 页</b><p>坚持读完一本书，从今天开始。</p><div class="meta"><span class="hd-tag hd-tone-mint">习惯</span><span class="hd-tag hd-tag--plain">21 天</span></div></div><span class="hd-go"><i data-hd-icon="right"></i></span></div></div>
+    <div class="hd-card hd-card--link"><div class="hd-media"><div class="pic hd-tone-sky"><i data-hd-icon="timer"></i></div><div class="tx"><b>番茄钟</b><p>25 分钟专注，5 分钟休息。</p></div><span class="hd-go hd-tone-success"><i data-hd-icon="check"></i></span></div></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w hd-grid2">
+    <div class="hd-card hd-tile"><div class="pic hd-tone-pink"><i data-hd-icon="heart"></i></div><b>心愿清单</b><span>12 项</span></div>
+    <div class="hd-card hd-tile"><div class="pic hd-tone-lilac"><i data-hd-icon="calendar"></i></div><b>日程</b><span>今天 3 件事</span></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w">
+    <div class="hd-card hd-card--lift hd-banner hd-tone-primary"><div class="tx"><div class="over">hello, 早上好</div><h4>今天也要好好的</h4><button class="hd-btn hd-btn--ink hd-btn--sm">开始打卡</button></div><i data-hd-mascot="happy" style="width:96px;height:96px;margin-bottom:-26px"></i></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view">
+    <span class="hd-avatar hd-avatar--lg"><i data-hd-mascot="smile"></i></span>
+    <span class="hd-avatar">小</span>
+    <span class="hd-avatar hd-tone-mint">A</span>
+    <span class="hd-avatar hd-avatar--sm hd-tone-sky">B</span>
+    <span class="hd-avatars"><span class="hd-avatar hd-avatar--sm hd-tone-peach">林</span><span class="hd-avatar hd-avatar--sm hd-tone-mint">周</span><span class="hd-avatar hd-avatar--sm hd-tone-lilac">吴</span><span class="hd-avatar hd-avatar--sm">+5</span></span>
+  </div></div>
+</section>
+
+<!-- ============ 提示 ============ -->
+<section class="doc-sec" id="feedback">
+  <h2>提示 <small>notice · bubble · toast · empty · skeleton</small></h2>
+  <div class="demo"><div class="demo-view col"><div class="w hd-stack">
+    <div class="hd-notice"><i data-hd-icon="megaphone"></i><span class="grow">默认提示条：今晚 22:00 维护 10 分钟。</span><i data-hd-icon="x"></i></div>
+    <div class="hd-notice hd-tone-success"><i data-hd-icon="check"></i><span class="grow">保存成功</span></div>
+    <div class="hd-notice hd-tone-info"><i data-hd-icon="info"></i><span class="grow">小提示：长按可以拖动排序</span></div>
+    <div class="hd-notice hd-tone-danger"><i data-hd-icon="alert"></i><span class="grow">网络开小差了，点这里重试</span></div>
+    <div class="hd-notice hd-notice--dashed"><i data-hd-icon="lock"></i><span class="grow">内容只保存在本地</span></div>
+  </div></div></div>
+  <div class="demo"><div class="demo-view">
+    <span class="hd-bubble">今天也辛苦啦！</span>
+    <span class="hd-bubble hd-bubble--right hd-tone-mint">右边的尾巴</span>
+    <span class="hd-toast"><i data-hd-icon="check"></i>已复制</span>
+  </div></div>
+  <div class="demo"><div class="demo-view grid">
+    <div class="hd-empty"><i data-hd-mascot="sleep"></i><b>这里空空的</b><p>还没有任何记录，先去添加一条吧。</p><button class="hd-btn hd-btn--primary hd-btn--sm"><i data-hd-icon="plus"></i>添加</button></div>
+    <div class="hd-empty"><i data-hd-mascot="sad"></i><b>加载失败</b><p>网络好像不太稳定。</p><button class="hd-btn hd-btn--sm"><i data-hd-icon="refresh"></i>重试</button></div>
+    <div class="hd-card" style="width:100%"><div class="hd-media"><span class="hd-skeleton" style="width:64px;height:64px"></span><div class="tx"><span class="hd-skeleton" style="width:70%"></span><span class="hd-skeleton" style="width:90%;margin-top:8px"></span><span class="hd-skeleton" style="width:40%;margin-top:8px"></span></div></div></div>
+  </div></div>
+  <div class="demo"><div class="demo-view col"><div class="w"><hr class="hd-divider"><div class="hd-divider hd-divider--text">或者</div></div></div></div>
+</section>
+
+<!-- ============ 弹层 ============ -->
+<section class="doc-sec" id="overlay">
+  <h2>弹层 <small>dialog · sheet</small></h2>
+  <p>默认 <code>position: fixed</code> 铺满视口；放进相对定位的容器里时加 <code>.hd-overlay--inline</code>（下面的演示就是这样）。</p>
+  <div class="demo"><div class="demo-view grid">
+    <div style="position:relative;height:320px;border-radius:var(--hd-r-lg);overflow:hidden">
+      <div class="hd-overlay hd-overlay--inline"><div class="hd-scrim"></div>
+        <div class="hd-dialog"><i data-hd-mascot="wow"></i><h4>确定删除吗？</h4><p>删除后不能恢复哦。</p><div class="hd-btns"><button class="hd-btn grow">再想想</button><button class="hd-btn hd-btn--danger grow">删除</button></div></div>
+      </div>
+    </div>
+    <div style="position:relative;height:320px;border-radius:var(--hd-r-lg);overflow:hidden">
+      <div class="hd-overlay hd-overlay--inline hd-overlay--bottom"><div class="hd-scrim"></div>
+        <div class="hd-sheet"><div class="hd-h2" style="margin-bottom:12px">分享到</div>
+          <div class="hd-btns" style="justify-content:space-around;margin-bottom:16px">
+            <button class="hd-icon-btn hd-tone-mint" style="width:48px;height:48px;font-size:22px" aria-label="链接"><i data-hd-icon="link"></i></button>
+            <button class="hd-icon-btn hd-tone-sky" style="width:48px;height:48px;font-size:22px" aria-label="图片"><i data-hd-icon="image"></i></button>
+            <button class="hd-icon-btn hd-tone-peach" style="width:48px;height:48px;font-size:22px" aria-label="下载"><i data-hd-icon="download"></i></button>
+          </div>
+          <button class="hd-btn hd-btn--block">取消</button></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ 导航 ============ -->
+<section class="doc-sec" id="nav">
+  <h2>导航 <small>navbar · tabbar · footbar</small></h2>
+  <div class="demo"><div class="demo-view col"><div class="w hd-card" style="padding:0;overflow:hidden">
+    <div class="hd-navbar"><div class="logo"><i data-hd-mascot="smile"></i>小签</div><button class="hd-icon-btn" aria-label="搜索"><i data-hd-icon="search"></i></button></div>
+    <hr class="hd-divider" style="margin:0">
+    <div class="hd-navbar"><button class="hd-icon-btn" style="width:32px;height:32px;font-size:16px" aria-label="返回"><i data-hd-icon="left"></i></button><span class="ttl ttl--center">居中标题</span></div>
+    <hr class="hd-divider" style="margin:0">
+    <div class="hd-navbar"><span class="ttl ttl--big">大标题</span><button class="hd-icon-btn" aria-label="更多"><i data-hd-icon="more"></i></button></div>
+    <div style="height:30px"></div>
+    <nav class="hd-tabbar" data-toggle="single">
+      <button class="hd-tab is-on"><span class="ti"><i data-hd-icon="home"></i></span>首页</button>
+      <button class="hd-tab"><span class="ti"><i data-hd-icon="calendar"></i></span>日程</button>
+      <button class="hd-tab"><span class="ti"><i data-hd-icon="people"></i></span>好友</button>
+      <button class="hd-tab"><span class="ti"><i data-hd-icon="user"></i></span>我的</button>
+    </nav>
+  </div></div></div>
+  <div class="demo"><div class="demo-view col"><div class="w hd-card" style="padding:0;overflow:hidden">
+    <div class="hd-footbar"><button class="hd-btn hd-btn--square" aria-label="收藏"><i data-hd-icon="bookmark"></i></button><button class="hd-btn hd-btn--primary grow">立即参加</button></div>
+  </div></div></div>
+</section>
+
+<!-- ============ 示例页面 ============ -->
+<section class="doc-sec" id="screens">
+  <h2>示例页面 <small>screens</small></h2>
+  <p>用上面这些组件拼出来的三个页面。切换右侧的主题看看效果。</p>
+  <div class="phones">
+
+    <div class="doc-phone">
+      <div class="bar"><span>9:41</span><span>●●●</span></div>
+      <div class="hd-navbar"><div class="logo"><i data-hd-mascot="smile"></i>小签日记</div><span class="hd-badge-host"><button class="hd-icon-btn" aria-label="通知"><i data-hd-icon="bell"></i></button><span class="hd-badge hd-badge--dot"></span></span></div>
+      <div class="scr">
+        <div class="hd-card hd-card--lift hd-banner hd-tone-primary" style="margin-top:6px"><div class="tx"><div class="over">12 月 2 日 · 周三</div><h4>早上好呀</h4><div style="display:flex;align-items:center;gap:8px"><div class="hd-progress hd-progress--sm"><i style="width:60%"></i></div><span class="hd-num" style="font-size:16px">3/5</span></div></div><i data-hd-mascot="happy" style="width:84px;height:84px;margin-bottom:-22px"></i></div>
+        <div class="hd-sec"><h3>今日习惯</h3><span class="more">编辑<i data-hd-icon="right"></i></span></div>
+        <div class="hd-list">
+          <label class="hd-cell is-done"><span class="ic hd-tone-butter"><i data-hd-icon="book"></i></span><div class="tx"><b>读 20 页书</b><span>已坚持 12 天</span></div><span class="hd-check"><input type="checkbox" checked><span class="box"></span></span></label>
+          <label class="hd-cell is-done"><span class="ic hd-tone-sky"><i data-hd-icon="sun"></i></span><div class="tx"><b>早起喝水</b><span>已坚持 30 天</span></div><span class="hd-check"><input type="checkbox" checked><span class="box"></span></span></label>
+          <label class="hd-cell"><span class="ic hd-tone-mint"><i data-hd-icon="heart"></i></span><div class="tx"><b>跑步 3 公里</b><span>晚上 8 点提醒</span></div><span class="hd-check"><input type="checkbox"><span class="box"></span></span></label>
+          <label class="hd-cell"><span class="ic hd-tone-lilac"><i data-hd-icon="moon"></i></span><div class="tx"><b>11 点前睡觉</b><span>别熬夜</span></div><span class="hd-check"><input type="checkbox"><span class="box"></span></span></label>
+        </div>
+      </div>
+      <nav class="hd-tabbar" data-toggle="single">
+        <button class="hd-tab is-on"><span class="ti"><i data-hd-icon="home"></i></span>今天</button>
+        <button class="hd-tab"><span class="ti"><i data-hd-icon="calendar"></i></span>日历</button>
+        <button class="hd-tab"><span class="ti"><i data-hd-icon="layers"></i></span>统计</button>
+        <button class="hd-tab"><span class="ti"><i data-hd-icon="user"></i></span>我的</button>
+      </nav>
+    </div>
+
+    <div class="doc-phone">
+      <div class="bar"><span>9:41</span><span>●●●</span></div>
+      <div class="hd-navbar"><button class="hd-icon-btn" style="width:32px;height:32px;font-size:16px" aria-label="返回"><i data-hd-icon="left"></i></button><span class="ttl ttl--center">设置</span></div>
+      <div class="scr">
+        <div class="hd-card hd-card--lift" style="display:flex;align-items:center;gap:14px;margin-top:6px">
+          <span class="hd-avatar hd-avatar--lg"><i data-hd-mascot="wink"></i></span>
+          <div style="flex:1;min-width:0"><div class="hd-h2">小签同学</div><span class="hd-small">记录了 128 天</span></div>
+          <button class="hd-icon-btn" aria-label="编辑"><i data-hd-icon="pen"></i></button>
+        </div>
+        <div class="hd-sec"><h3>通用</h3></div>
+        <div class="hd-list">
+          <div class="hd-cell"><span class="ic hd-tone-peach"><i data-hd-icon="bell"></i></span><div class="tx"><b>每日提醒</b><span>早上 8:00</span></div><label class="hd-switch"><input type="checkbox" checked><span></span></label></div>
+          <div class="hd-cell"><span class="ic hd-tone-sky"><i data-hd-icon="moon"></i></span><div class="tx"><b>深色模式</b></div><label class="hd-switch"><input type="checkbox" id="phoneDark"><span></span></label></div>
+          <div class="hd-cell hd-cell--link"><span class="ic hd-tone-mint"><i data-hd-icon="doc"></i></span><div class="tx"><b>导出数据</b></div><i class="chev" data-hd-icon="right"></i></div>
+        </div>
+        <div class="hd-sec"><h3>字号</h3></div>
+        <div class="hd-seg" data-toggle="single"><button>小</button><button class="is-on">标准</button><button>大</button></div>
+        <div class="hd-list" style="margin-top:16px">
+          <div class="hd-cell hd-cell--link hd-cell--danger"><span class="ic hd-tone-danger"><i data-hd-icon="logout"></i></span><div class="tx"><b>退出登录</b></div></div>
+        </div>
+        <p class="hd-cap" style="text-align:center;margin-top:14px">版本 1.0.0</p>
+      </div>
+    </div>
+
+    <div class="doc-phone">
+      <div class="bar"><span>9:41</span><span>●●●</span></div>
+      <div class="hd-navbar"><button class="hd-icon-btn" style="width:32px;height:32px;font-size:16px" aria-label="返回"><i data-hd-icon="left"></i></button><span class="ttl">周末投票</span><span class="hd-num" style="font-size:18px">2/5</span></div>
+      <div class="scr">
+        <div class="hd-progress hd-progress--sm"><i style="width:40%"></i></div>
+        <div class="hd-hand" style="margin-top:18px">Q2</div>
+        <div class="hd-h2" style="margin:2px 0 16px">这周末大家想去哪儿？</div>
+        <div class="hd-opts" data-toggle="single">
+          <button class="hd-opt"><span class="k">A</span>去公园野餐</button>
+          <button class="hd-opt is-on"><span class="k">B</span>看一场电影</button>
+          <button class="hd-opt"><span class="k">C</span>在家打游戏</button>
+        </div>
+        <div class="hd-h3" style="margin:20px 0 10px">有多期待？</div>
+        <div class="hd-scale" data-toggle="single"><button></button><button></button><button></button><button class="is-on"></button><button></button></div>
+        <div class="hd-scale-lbl"><span>一般</span><span>超期待</span></div>
+      </div>
+      <div class="hd-footbar"><button class="hd-btn grow">上一题</button><button class="hd-btn hd-btn--primary grow">提交</button></div>
+      <div class="hd-overlay hd-overlay--inline"><div class="hd-scrim"></div>
+        <div class="hd-dialog"><i data-hd-mascot="love"></i><h4>投票成功！</h4><p>已经有 <b class="hd-num">12</b> 人投了票，结果周五公布。</p><button class="hd-btn hd-btn--primary hd-btn--block" onclick="this.closest('.hd-overlay').remove()">好的</button></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 速查 ============ -->
+<section class="doc-sec" id="ref">
+  <h2>类名速查 <small>reference</small></h2>
+  <table class="tbl">
+    <tr><th>组件</th><th>类名</th><th>修饰 / 状态</th></tr>
+    <tr><td>色调（通用）</td><td><code>.hd-tone-*</code></td><td>peach butter mint sky pink lilac · primary accent · success warning danger info；只作用于自身，不会染到子元素</td></tr>
+    <tr><td>按钮</td><td><code>.hd-btn</code> <code>.hd-icon-btn</code> <code>.hd-btns</code></td><td><code>--primary --ink --soft --danger --text --lg --sm --block --square</code> · <code>:disabled .is-loading</code></td></tr>
+    <tr><td>标签 / 徽标</td><td><code>.hd-tag</code> <code>.hd-badge</code> <code>.hd-badge-host</code></td><td><code>--solid --plain --lg</code> · <code>--dot</code></td></tr>
+    <tr><td>筛选</td><td><code>.hd-chips .hd-chip</code> <code>.hd-seg</code> <code>.hd-tabs</code></td><td><code>.is-on</code> / <code>aria-pressed</code> / <code>aria-selected</code> · <code>.hd-chips--scroll --fill</code></td></tr>
+    <tr><td>卡片</td><td><code>.hd-card</code> <code>.hd-card-hd</code> <code>.hd-tape</code> <code>.hd-sec</code></td><td><code>--lift --tilt --tilt-r --dashed --flat --link</code> · <code>.hd-tape--l --r</code></td></tr>
+    <tr><td>布局</td><td><code>.hd-stack</code> <code>.hd-grid2</code></td><td>间距跟随 <code>--hd-gap</code>（密度轴）</td></tr>
+    <tr><td>列表</td><td><code>.hd-list .hd-cell</code>（<code>.ic .tx .val .chev</code>）</td><td><code>--link --danger .is-done</code></td></tr>
+    <tr><td>表单</td><td><code>.hd-input</code> <code>.hd-field</code> <code>.hd-label</code> <code>.hd-help</code> <code>.hd-check</code> <code>.hd-switch</code></td><td><code>.is-error</code> · <code>.hd-check--radio</code> · <code>.is-on</code>（不用 input 时）</td></tr>
+    <tr><td>数据</td><td><code>.hd-progress</code> <code>.hd-meter</code> <code>.hd-stats</code></td><td><code>--sm</code> · <code>.hd-meter--bi</code></td></tr>
+    <tr><td>选择题</td><td><code>.hd-opts .hd-opt</code>（<code>.k .note</code>） <code>.hd-scale</code> <code>.hd-scale-lbl</code></td><td><code>.is-on .is-right .is-wrong</code> / <code>aria-checked</code></td></tr>
+    <tr><td>内容</td><td><code>.hd-media</code> <code>.hd-tile</code> <code>.hd-banner</code> <code>.hd-go</code> <code>.hd-avatar</code> <code>.hd-avatars</code></td><td><code>.hd-avatar--lg --sm</code></td></tr>
+    <tr><td>提示</td><td><code>.hd-notice</code> <code>.hd-bubble</code> <code>.hd-toast</code> <code>.hd-empty</code> <code>.hd-skeleton</code> <code>.hd-divider</code></td><td><code>.hd-notice--dashed</code> · <code>.hd-bubble--right</code> · <code>.hd-divider--text</code></td></tr>
+    <tr><td>弹层</td><td><code>.hd-overlay</code> <code>.hd-scrim</code> <code>.hd-dialog</code> <code>.hd-sheet</code></td><td><code>.hd-overlay--inline --bottom --toast</code></td></tr>
+    <tr><td>导航</td><td><code>.hd-navbar</code>（<code>.logo .ttl</code>） <code>.hd-tabbar .hd-tab</code> <code>.hd-footbar</code></td><td><code>.ttl--center --big</code> · <code>.hd-tab.is-on</code></td></tr>
+    <tr><td>文字</td><td><code>.hd-display .hd-h1 .hd-h2 .hd-h3 .hd-text .hd-small .hd-cap .hd-hand .hd-num .hd-mark .hd-link</code></td><td><code>.hd-mark.hd-tone-*</code> 换荧光笔颜色</td></tr>
+  </table>
+</section>
+
+</main>
+
+<!-- ============ 主题面板 ============ -->
+<aside class="doc-side">
+  <div class="hd-card hd-card--lift">
+    <h4><i data-hd-icon="sparkle"></i>主题</h4>
+    <span class="hd-cap">实时预览，调好后去「导出」</span>
+
+    <div class="lbl">配色预设</div>
+    <div class="presets" id="presets"></div>
+
+    <div class="lbl">自定义颜色 <button class="hd-btn hd-btn--text" id="resetCustom" style="font-size:12px;padding:0" hidden>恢复预设</button></div>
+    <div class="colors">
+      <label><input type="color" id="cPrimary">主色</label>
+      <label><input type="color" id="cAccent">点缀</label>
+      <label><input type="color" id="cPaper">纸色</label>
+    </div>
+
+    <div class="lbl">明暗</div>
+    <div class="hd-seg" data-axis="mode"><button data-v="light" class="is-on"><i data-hd-icon="sun"></i>亮</button><button data-v="dark"><i data-hd-icon="moon"></i>暗</button><button data-v="auto">跟随</button></div>
+    <div class="lbl">形状</div>
+    <div class="hd-seg" data-axis="shape"><button data-v="wobbly" class="is-on">手绘</button><button data-v="round">圆润</button><button data-v="square">方正</button></div>
+    <div class="lbl">线宽</div>
+    <div class="hd-seg" data-axis="line"><button data-v="thin">细</button><button data-v="normal" class="is-on">标准</button><button data-v="bold">粗</button></div>
+
+    <div class="lbl">其他</div>
+    <div class="toggles">
+      <label><span class="hd-switch"><input type="checkbox" id="tDrop" checked><span></span></span>阴影</label>
+      <label><span class="hd-switch"><input type="checkbox" id="tTilt" checked><span></span></span>倾斜</label>
+      <label><span class="hd-switch"><input type="checkbox" id="tCompact"><span></span></span>紧凑</label>
+    </div>
+
+    <div class="lbl">对比度 <span class="hd-cap">WCAG ≥ 4.5</span></div>
+    <div class="ratio" id="ratio"></div>
+
+    <a class="hd-btn hd-btn--primary hd-btn--block hd-btn--sm" href="#export" style="margin-top:16px"><i data-hd-icon="download"></i>导出主题</a>
+  </div>
+</aside>
+</div>
+
+<span class="hd-toast doc-copied" id="copied" style="opacity:0"><i data-hd-icon="check"></i>已复制</span>
+
+<script>
+  // 在图标替换之前，把每个演示的源码记下来，生成「代码」折叠块
+  ;(function () {
+    const dedent = (s) => {
+      const lines = s.replace(/^\n+|\s+$/g, '').split('\n')
+      const min = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length))
+      return lines.map((l) => l.slice(min)).join('\n')
+    }
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    document.querySelectorAll('.demo-view').forEach((v) => {
+      if (v.querySelector('#swatches, #faces, #iconGrid')) return
+      const d = document.createElement('details')
+      d.className = 'demo-code'
+      d.innerHTML = `<summary>代码</summary><pre><code>${esc(dedent(v.innerHTML.replace(/ data-toggle="single"/g, '')))}</code></pre>`
+      v.after(d)
+    })
+  })()
+</script>
+<script src="../dist/handdrawn-ui.js"></script>
+<script>
+  ;(function () {
+    const T = HD.theme
+    const html = document.documentElement
+    const $ = (s, r = document) => r.querySelector(s)
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+    const state = { theme: 'butter', mode: 'light', shape: 'wobbly', line: 'normal', drop: true, tilt: true, compact: false, custom: null }
+    const DEFAULTS = { theme: 'butter', mode: 'light', shape: 'wobbly', line: 'normal' }
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const effMode = () => (state.mode === 'auto' ? (mq.matches ? 'dark' : 'light') : state.mode)
+    let applied = null
+
+    // ---- 吉祥物 / 图标网格 ----
+    $('#faces').innerHTML = HD.faces.map((f) => `<figure>${HD.mascot(f)}<figcaption>${f} · ${HD.faceLabels[f]}</figcaption></figure>`).join('')
+    $('#iconGrid').innerHTML = HD.icons.map((n) => `<button data-copy='<i data-hd-icon="${n}"></i>' title="复制">${HD.icon(n)}${n}</button>`).join('')
+
+    // ---- 预设按钮 ----
+    $('#presets').innerHTML = Object.entries(T.PRESETS).map(([k, p]) => `<button data-p="${k}"><i style="background:${p.primary}"></i>${p.label}</button>`).join('')
+    $('#presets').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return
+      state.theme = b.dataset.p; state.custom = null; render()
+    })
+
+    // ---- 自定义颜色 ----
+    const syncPickers = () => {
+      const p = T.PRESETS[state.theme]
+      const src = state.custom || { primary: (p[effMode()] || {}).primary || p.primary, accent: p.accent, paper: T.preset(state.theme, effMode()).bg }
+      $('#cPrimary').value = src.primary.toLowerCase(); $('#cAccent').value = src.accent.toLowerCase(); $('#cPaper').value = (src.paper || T.preset(state.theme, effMode()).bg).toLowerCase()
+    }
+    ;['cPrimary', 'cAccent', 'cPaper'].forEach((id) => $('#' + id).addEventListener('input', () => {
+      state.custom = { primary: $('#cPrimary').value.toUpperCase(), accent: $('#cAccent').value.toUpperCase(), paper: $('#cPaper').value.toUpperCase() }
+      render(false)
+    }))
+    $('#resetCustom').addEventListener('click', () => { state.custom = null; render() })
+    const customTokens = (mode) => {
+      const c = state.custom
+      // 纸色只对当前明暗生效；另一种明暗用默认纸色
+      return T.create({ primary: c.primary, accent: c.accent, paper: mode === effMode() ? c.paper : undefined, mode })
+    }
+
+    // ---- 轴 ----
+    $$('.doc-side .hd-seg[data-axis]').forEach((seg) => seg.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return
+      state[seg.dataset.axis] = b.dataset.v
+      if (seg.dataset.axis === 'mode' && state.custom) state.custom.paper = undefined
+      render()
+    }))
+    $('#tDrop').addEventListener('change', (e) => { state.drop = e.target.checked; render() })
+    $('#tTilt').addEventListener('change', (e) => { state.tilt = e.target.checked; render() })
+    $('#tCompact').addEventListener('change', (e) => { state.compact = e.target.checked; render() })
+    $('#phoneDark').addEventListener('change', (e) => { state.mode = e.target.checked ? 'dark' : 'light'; render() })
+    mq.addEventListener('change', () => render())
+
+    function render(sync = true) {
+      html.dataset.hdTheme = state.theme
+      html.dataset.hdMode = state.mode
+      html.dataset.hdShape = state.shape
+      html.dataset.hdLine = state.line
+      html.dataset.hdDrop = state.drop ? 'on' : 'off'
+      html.dataset.hdTilt = state.tilt ? 'on' : 'off'
+      html.dataset.hdDensity = state.compact ? 'compact' : 'comfortable'
+      if (applied) { T.clear(html, applied); applied = null }
+      if (state.custom) { applied = customTokens(effMode()); T.apply(html, applied) }
+      $$('#presets button').forEach((b) => b.classList.toggle('is-on', !state.custom && b.dataset.p === state.theme))
+      $$('.doc-side .hd-seg[data-axis]').forEach((seg) => $$('button', seg).forEach((b) => b.classList.toggle('is-on', b.dataset.v === state[seg.dataset.axis])))
+      $('#resetCustom').hidden = !state.custom
+      $('#phoneDark').checked = effMode() === 'dark'
+      if (sync) syncPickers()
+      renderSwatches(); renderRatio(); renderExport()
+    }
+
+    // ---- 色板 ----
+    const GROUPS = [
+      ['纸与墨', ['bg', 'bg-2', 'surface', 'surface-2', 'ink', 'on-ink', 'text', 'text-2', 'text-3', 'line', 'shadow', 'disabled-bg', 'disabled-fg', 'disabled-line']],
+      ['主色与点缀', ['primary', 'primary-2', 'primary-soft', 'primary-text', 'on-primary', 'accent', 'accent-soft', 'mark', 'focus', 'mascot']],
+      ['装饰色', ['peach', 'peach-soft', 'butter', 'butter-soft', 'mint', 'mint-soft', 'sky', 'sky-soft', 'pink', 'pink-soft', 'lilac', 'lilac-soft']],
+      ['状态色', ['success', 'success-soft', 'success-text', 'warning', 'warning-soft', 'warning-text', 'danger', 'danger-soft', 'danger-text', 'info', 'info-soft', 'info-text']],
+    ]
+    const cs = () => getComputedStyle(html)
+    const val = (k) => cs().getPropertyValue('--hd-' + k).trim()
+    function renderSwatches() {
+      $('#swatches').innerHTML = GROUPS.map(([g, keys]) => `<div class="sw-group">${g}</div>` + keys.map((k) => `<div class="sw"><i style="background:var(--hd-${k})"></i><div><b>--hd-${k}</b><span>${val(k)}</span></div></div>`).join('')).join('')
+    }
+    function renderRatio() {
+      const C = T.utils.contrast
+      const rows = [['正文 / 背景', 'text', 'bg'], ['次要字 / 背景', 'text-2', 'bg'], ['弱文字 / 背景', 'text-3', 'bg'], ['主色上的字', 'on-primary', 'primary'], ['主色文字 / 浅底', 'primary-text', 'primary-soft']]
+      $('#ratio').innerHTML = rows.map(([l, a, b]) => { const r = C(val(a), val(b)); return `<span>${l}</span><b>${r.toFixed(1)}</b><span class="${r >= 4.5 ? 'ok' : 'no'}">${r >= 4.5 ? '✓' : '✗'}</span>` }).join('')
+    }
+
+    // ---- 导出 ----
+    let fmt = 'html'
+    $('#exportTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return
+      fmt = b.dataset.fmt; $$('#exportTabs button').forEach((x) => x.classList.toggle('is-on', x === b)); renderExport()
+    })
+    function renderExport() {
+      const attrs = []
+      if (!state.custom) attrs.push(`data-hd-theme="${state.theme}"`)
+      if (state.mode !== 'light') attrs.push(`data-hd-mode="${state.mode}"`)
+      if (state.shape !== 'wobbly') attrs.push(`data-hd-shape="${state.shape}"`)
+      if (state.line !== 'normal') attrs.push(`data-hd-line="${state.line}"`)
+      if (!state.drop) attrs.push('data-hd-drop="off"')
+      if (!state.tilt) attrs.push('data-hd-tilt="off"')
+      if (state.compact) attrs.push('data-hd-density="compact"')
+      const classes = attrs.map((a) => a.replace(/data-hd-(\w+)="([\w-]+)"/, 'hd-$1-$2'))
+      const light = state.custom ? customTokens('light') : T.preset(state.theme, 'light')
+      const dark = state.custom ? customTokens('dark') : T.preset(state.theme, 'dark')
+      let out = ''
+      if (fmt === 'html') {
+        out = `<!-- 写在 <html> 或任意容器上 -->\n<html${attrs.length ? ' ' + attrs.join(' ') : ''}>\n\n<!-- 或者用类名（小程序只能用这种） -->\n<page class="${classes.join(' ')}">`
+        if (state.custom) out += `\n\n<!-- 自定义颜色不是预设，还需要把「CSS」页签里的变量一起引入 -->`
+      } else if (fmt === 'css') {
+        if (!state.custom) out = `/* 预设主题已包含在 handdrawn-ui.css 里，直接用 HTML 属性即可。\n   想基于它微调，可以复制下面的变量再改： */\n\n`
+        out += state.mode === 'auto'
+          ? T.toCSS(':root', light) + '\n@media (prefers-color-scheme: dark) {\n' + T.toCSS(':root', dark).replace(/^/gm, '  ') + '\n}'
+          : T.toCSS(':root', effMode() === 'dark' ? dark : light)
+      } else if (fmt === 'wxss') {
+        const t = effMode() === 'dark' ? dark : light
+        out = `/* 引入 tokens.wxss 之后，再把这段放进 app.wxss */\n` + T.toCSS('page', t)
+      } else {
+        out = JSON.stringify({ light, dark, axes: { shape: state.shape, line: state.line, drop: state.drop, tilt: state.tilt, density: state.compact ? 'compact' : 'comfortable' } }, null, 2)
+      }
+      $('#exportOut').textContent = out
+    }
+
+    // ---- 复制 ----
+    const toast = $('#copied')
+    const copy = (s) => { navigator.clipboard && navigator.clipboard.writeText(s).catch(() => {}); toast.style.opacity = 1; clearTimeout(copy.t); copy.t = setTimeout(() => (toast.style.opacity = 0), 1100) }
+    $('#copyExport').addEventListener('click', () => copy($('#exportOut').textContent))
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy) })
+
+    // ---- 演示里的单选交互 ----
+    document.addEventListener('click', (e) => {
+      const group = e.target.closest('[data-toggle="single"]'); if (!group) return
+      const item = [...group.children].find((c) => c.contains(e.target)); if (!item) return
+      ;[...group.children].forEach((c) => { c.classList.toggle('is-on', c === item); if (c.hasAttribute('aria-checked')) c.setAttribute('aria-checked', c === item) })
+    })
+
+    render()
+  })()
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+# 推送版本标签（如 v0.1.0）时：校验版本号 → 构建 → 创建 GitHub Release（附 dist 压缩包）→ 发布到 npm
+# 发布流程：改 package.json 的 version → 提交 → git tag v0.1.1 → git push --tags
+# npm 发布需要在仓库 Settings → Secrets and variables → Actions 添加 NPM_TOKEN（npm 的 Automation token）；
+# 没有配置时会跳过 npm，只发 GitHub Release
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: 校验标签和 package.json 版本一致
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::标签 $GITHUB_REF_NAME 和 package.json 的版本 $PKG 不一致"
+            exit 1
+          fi
+
+      - run: npm test
+
+      - name: 打包 dist
+        run: |
+          NAME="handdrawn-ui-${GITHUB_REF_NAME}"
+          mkdir -p "release/$NAME"
+          cp -r dist README.md LICENSE "release/$NAME/"
+          (cd release && zip -qr "$NAME.zip" "$NAME")
+
+      - name: 创建 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRE=""
+          case "$GITHUB_REF_NAME" in *-*) PRE="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" release/*.zip --title "$GITHUB_REF_NAME" --generate-notes $PRE
+
+      - name: 发布到 npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::没有配置 NPM_TOKEN，跳过 npm 发布"
+            exit 0
+          fi
+          TAG=latest
+          case "$GITHUB_REF_NAME" in *-*) TAG=next ;; esac
+          npm publish --provenance --access public --tag "$TAG"
