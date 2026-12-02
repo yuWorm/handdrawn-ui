@@ -75,12 +75,11 @@ npm run site     # 组装文档站到 _site/
 |---|---|---|
 | `ci.yml` | 推送 main / PR | Node 20、22、24 上跑 `npm test`，并检查 npm 打包内容 |
 | `pages.yml` | 推送 main | 构建并发布文档站到 GitHub Pages |
-| `release.yml` | 推送 `v*.*.*` 标签 | 校验版本号 → 创建 GitHub Release（附 dist 压缩包）→ 发布到 npm（带 provenance） |
+| `release.yml` | 推送 `v*.*.*` 标签 | 校验版本号 → 创建 GitHub Release（附 dist 压缩包）；暂不发布到 npm |
 
 首次配置：
 
 1. Settings → Pages → Source 选「GitHub Actions」
-2. （可选）Settings → Secrets and variables → Actions 添加 `NPM_TOKEN`；不配置的话只发 GitHub Release
 
 发版：
 
@@ -89,7 +88,7 @@ npm version patch          # 改版本号并打标签，如 v0.1.1；预发布�
 git push --follow-tags
 ```
 
-带 `-` 的版本（如 `v0.2.0-beta.1`）会标记为 pre-release，并以 `next` 标签发布到 npm。
+带 `-` 的版本（如 `v0.2.0-beta.1`）会标记为 pre-release。
 
 ## 路线图
 
