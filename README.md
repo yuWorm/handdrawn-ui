@@ -73,7 +73,7 @@ npm run site     # 组装文档站到 _site/
 
 | 工作流 | 触发 | 做什么 |
 |---|---|---|
-| `ci.yml` | 推送 main / PR | Node 18、20、22 上跑 `npm test`，并检查 npm 打包内容 |
+| `ci.yml` | 推送 main / PR | Node 20、22、24 上跑 `npm test`，并检查 npm 打包内容 |
 | `pages.yml` | 推送 main | 构建并发布文档站到 GitHub Pages |
 | `release.yml` | 推送 `v*.*.*` 标签 | 校验版本号 → 创建 GitHub Release（附 dist 压缩包）→ 发布到 npm（带 provenance） |
 
