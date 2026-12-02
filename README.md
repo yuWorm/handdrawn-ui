@@ -54,6 +54,16 @@ HD.theme.toCSS(':root', tokens)                        // 或者导出成 CSS �
 
 色调：任何组件都可以加 `.hd-tone-{peach|butter|mint|sky|pink|lilac|primary|accent|success|warning|danger|info}` 换底色。它只作用于元素自身，不会把颜色传给子元素（靠 `@property inherits: false` 实现）。
 
+## AI 编程助手
+
+`skills/handdrawn-ui/` 是一个 Agent Skill，包含设计语言、组件写法、组件开发规范、主题规范、吉祥物和图标规范。在别的项目里用这套组件时，把它复制到项目的 `.claude/skills/`（或 `~/.claude/skills/`），agent 写界面时就会按这套规范来：
+
+```sh
+cp -r handdrawn-ui/skills/handdrawn-ui your-project/.claude/skills/
+```
+
+本仓库的 `AGENTS.md` / `CLAUDE.md` 面向参与开发组件库的 agent。
+
 ## 开发
 
 ```sh
